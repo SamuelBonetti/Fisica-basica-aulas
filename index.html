@@ -6,7 +6,7 @@
 <meta name="description" content="Explore a segunda lei de Newton em um plano inclinado interativo.">
 <title>Plano inclinado | Física em Movimento</title>
 <style>
-*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#1b2433;color:#edf1f8;font:16px/1.55 system-ui,sans-serif}header{border-bottom:1px solid #3b4960}nav,main{max-width:1260px;margin:auto;padding:0 26px}nav{display:flex;align-items:center;justify-content:space-between;min-height:68px;gap:16px}a{color:#9cf4df;text-decoration:none}nav strong{color:#f5f8ff}.brand{color:#92f5db;margin-right:10px}main{padding-bottom:60px}.intro{padding:34px 0 24px}.topic{color:#9cf4df;font-size:.9rem;font-weight:700}h1,h2,p{margin:0}h1{font-size:clamp(2.7rem,6vw,5rem);line-height:1.05;letter-spacing:-.065em;margin:8px 0 12px}p{color:#b9c4d7}.lab{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}.panel{background:#222d40;border:1px solid #40516b;border-radius:18px;overflow:hidden}.scene{background:#1b2739}.stats{display:grid;grid-template-columns:repeat(3,1fr);padding:18px 22px;background:#263449;border-bottom:1px solid #40516b;gap:12px}.stats span{display:block;color:#b9c4d7;font-size:.875rem}.stats strong{font-size:clamp(1.1rem,3vw,1.65rem);color:#9cf4df;font-variant-numeric:tabular-nums}canvas{display:block;width:100%;height:clamp(365px,46vw,510px)}.legend{display:flex;flex-wrap:wrap;gap:8px 17px;padding:12px 22px;color:#c5cee0;font-size:.875rem;border-top:1px solid #40516b}.legend b{margin-right:4px}.settings{padding:21px}.settings h2,.lesson h2{font-size:1.2rem;margin-bottom:14px}.setting{margin:16px 0}.setting label{display:flex;justify-content:space-between;gap:10px}output{color:#9cf4df;font-weight:700}input[type=range]{width:100%;accent-color:#81e8cf;margin:8px 0 2px}.vector-toggle{display:block}.components{display:flex;flex-wrap:wrap;gap:4px 20px;padding:10px 22px;border-top:1px solid #40516b;font-size:.9rem}.components[hidden]{display:none}.components span:first-child{color:#f4b0ff}.components span:last-child{color:#a9c0ff}.actions{display:flex;gap:8px;margin:19px 0 10px}button{font:inherit;font-weight:700;padding:9px 14px;border-radius:9px;border:1px solid #465575;background:#253149;color:#eef5ff;cursor:pointer}button.primary{background:#96efda;color:#10231e;border-color:#96efda;flex:1}button:disabled{opacity:.55;cursor:default}button:hover:not(:disabled){filter:brightness(1.14)}:focus-visible{outline:3px solid #ffd179;outline-offset:3px}#status{font-size:.9rem;min-height:1.5em}.lesson{margin-top:16px}.lesson article{padding:22px}.lesson p+p{margin-top:8px}.formula{color:#9cf4df;font:1rem/1.6 ui-monospace,monospace}@media(max-width:800px){.lab{grid-template-columns:1fr}}@media(max-width:440px){nav,main{padding-inline:14px}.stats{padding-inline:12px}.stats span{font-size:.78rem}}
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#1b2433;color:#edf1f8;font:16px/1.55 system-ui,sans-serif}header{border-bottom:1px solid #3b4960}nav,main{max-width:1260px;margin:auto;padding:0 26px}nav{display:flex;align-items:center;justify-content:space-between;min-height:68px;gap:16px}a{color:#9cf4df;text-decoration:none}nav strong{color:#f5f8ff}.brand{color:#92f5db;margin-right:10px}main{padding-bottom:60px}.intro{padding:34px 0 24px}.topic{color:#9cf4df;font-size:.9rem;font-weight:700}h1,h2,p{margin:0}h1{font-size:clamp(2.7rem,6vw,5rem);line-height:1.05;letter-spacing:-.065em;margin:8px 0 12px}p{color:#b9c4d7}.lab{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}.panel{background:#222d40;border:1px solid #40516b;border-radius:18px;overflow:hidden}.scene{background:#1b2739}.stats{display:grid;grid-template-columns:repeat(3,1fr);padding:18px 22px;background:#263449;border-bottom:1px solid #40516b;gap:12px}.stats span{display:block;color:#b9c4d7;font-size:.875rem}.stats strong{font-size:clamp(1.1rem,3vw,1.65rem);color:#9cf4df;font-variant-numeric:tabular-nums}.canvas-scroll{overflow-x:auto}canvas{display:block;width:100%;min-width:370px;height:clamp(475px,46vw,510px)}.legend{display:flex;flex-wrap:wrap;gap:8px 17px;padding:12px 22px;color:#c5cee0;font-size:.875rem;border-top:1px solid #40516b}.legend b{margin-right:4px}.settings{padding:21px}.settings h2,.lesson h2{font-size:1.2rem;margin-bottom:14px}.setting{margin:16px 0}.setting label{display:flex;justify-content:space-between;gap:10px}output{color:#9cf4df;font-weight:700}input[type=range]{width:100%;accent-color:#81e8cf;margin:8px 0 2px}.vector-toggle{display:block}.components{display:flex;flex-wrap:wrap;gap:4px 20px;padding:10px 22px;border-top:1px solid #40516b;font-size:.9rem}.components[hidden]{display:none}.components span:first-child{color:#f4b0ff}.components span:last-child{color:#a9c0ff}.actions{display:flex;gap:8px;margin:19px 0 10px}button{font:inherit;font-weight:700;padding:9px 14px;border-radius:9px;border:1px solid #465575;background:#253149;color:#eef5ff;cursor:pointer}button.primary{background:#96efda;color:#10231e;border-color:#96efda;flex:1}button:disabled{opacity:.55;cursor:default}button:hover:not(:disabled){filter:brightness(1.14)}:focus-visible{outline:3px solid #ffd179;outline-offset:3px}#status{font-size:.9rem;min-height:1.5em}.lesson{margin-top:16px}.lesson article{padding:22px}.lesson p+p{margin-top:8px}.formula{color:#9cf4df;font:1rem/1.6 ui-monospace,monospace}@media(max-width:800px){.lab{grid-template-columns:1fr}}@media(max-width:440px){nav,main{padding-inline:14px}.stats{padding-inline:12px}.stats span{font-size:.78rem}}
 </style>
 </head>
 <body>
@@ -16,9 +16,9 @@
 <section class="lab" aria-label="Laboratório de plano inclinado">
 <div class="panel scene">
 <div class="stats"><div><span>Força resultante na rampa</span><strong id="force"></strong></div><div><span>Aceleração na rampa</span><strong id="acc"></strong></div><div><span>Tempo decorrido</span><strong id="time"></strong></div></div>
-<canvas id="ramp" role="img" aria-label="Patinho num plano inclinado com medidas de distância e altura e vetores de força."></canvas>
+<div class="canvas-scroll" tabindex="0" role="region" aria-label="Área rolável do desenho da rampa"><canvas id="ramp" role="img" aria-label="Patinho num plano inclinado com medidas de distância e altura e vetores de força."></canvas></div>
 <div class="components" id="components"><span>P∥ = mg sen θ = <strong id="parallelVal"></strong></span><span>P⊥ = mg cos θ = <strong id="perpendicularVal"></strong></span></div>
-<div class="legend"><span><b style="color:#ffad83">↓</b>Peso</span><span><b style="color:#8eead6">↖</b>Normal</span><span><b style="color:#ffe08c">↗</b>Atrito</span><span>Rampa de 5 m</span></div>
+<div class="legend"><span><b style="color:#ffad83">↓</b>Peso</span><span><b style="color:#8eead6">↖</b>Normal</span><span><b style="color:#ffe08c">↗</b>Atrito</span><span>Rampa de 5 m</span><span>Grade de 1 m × 1 m</span></div>
 </div>
 <div class="panel settings"><h2>Condições do experimento</h2>
 <div class="setting"><label for="angle">Inclinação <output id="angleVal" for="angle"></output></label><input id="angle" type="range" min="0" max="90" value="32"></div>
@@ -40,6 +40,7 @@ const angle = get('angle'), mass = get('mass'), friction = get('friction');
 const canvas = get('ramp'), ctx = canvas.getContext('2d');
 const run = get('run'), status = get('status');
 const length = 5, gravity = 9.81;
+const pixelsPerMeter = 48;
 let elapsed = 0, started = null, frame = null, finished = false;
 const fmt = (value, digits = 1) => value.toLocaleString('pt-BR', {minimumFractionDigits: digits, maximumFractionDigits: digits});
 
@@ -76,12 +77,12 @@ function draw() {
   ctx.setTransform(ratio,0,0,ratio,0,0);
   const {theta, weight, parallel, normal, resistance, acceleration} = model();
   const c = Math.cos(theta), s = Math.sin(theta);
-  const left = Math.max(91, width*.24), floor = height-110;
-  const span = Math.min(width-left-43, height-205, width*.64);
+  const left = Math.max(100, width*.24), floor = height-110;
+  const span = length * pixelsPerMeter;
   const topX = left+span*c, topY = floor-span*s;
   ctx.strokeStyle = '#31415a'; ctx.lineWidth = 1; ctx.beginPath();
-  for (let x=20; x<width; x+=24) {ctx.moveTo(x,0); ctx.lineTo(x,height);}
-  for (let y=20; y<height; y+=24) {ctx.moveTo(0,y); ctx.lineTo(width,y);}
+  for (let x=left % pixelsPerMeter; x<width; x+=pixelsPerMeter) {ctx.moveTo(x,0); ctx.lineTo(x,height);}
+  for (let y=floor % pixelsPerMeter; y<height; y+=pixelsPerMeter) {ctx.moveTo(0,y); ctx.lineTo(width,y);}
   ctx.stroke();
   const fill = ctx.createLinearGradient(0,topY,0,floor+1);
   fill.addColorStop(0,'#355777'); fill.addColorStop(1,'#24374e');
