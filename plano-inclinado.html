@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore a segunda lei de Newton em um plano inclinado interativo.">
+<title>Plano inclinado | Física em Movimento</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#1b2433;color:#edf1f8;font:16px/1.55 system-ui,sans-serif}header{border-bottom:1px solid #3b4960}nav,main{max-width:1260px;margin:auto;padding:0 26px}nav{display:flex;align-items:center;justify-content:space-between;min-height:68px;gap:16px}a{color:#9cf4df;text-decoration:none}nav strong{color:#f5f8ff}.brand{color:#92f5db;margin-right:10px}main{padding-bottom:60px}.intro{padding:34px 0 24px}.topic{color:#9cf4df;font-size:.9rem;font-weight:700}h1,h2,p{margin:0}h1{font-size:clamp(2.7rem,6vw,5rem);line-height:1.05;letter-spacing:-.065em;margin:8px 0 12px}p{color:#b9c4d7}.lab{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}.panel{background:#222d40;border:1px solid #40516b;border-radius:18px;overflow:hidden}.scene{background:#1b2739}.stats{display:grid;grid-template-columns:repeat(3,1fr);padding:18px 22px;background:#263449;border-bottom:1px solid #40516b;gap:12px}.stats span{display:block;color:#b9c4d7;font-size:.875rem}.stats strong{font-size:clamp(1.1rem,3vw,1.65rem);color:#9cf4df;font-variant-numeric:tabular-nums}.canvas-scroll{overflow-x:auto}canvas{display:block;width:100%;min-width:370px;height:clamp(475px,46vw,510px)}.legend{display:flex;flex-wrap:wrap;gap:8px 17px;padding:12px 22px;color:#c5cee0;font-size:.875rem;border-top:1px solid #40516b}.legend b{margin-right:4px}.settings{padding:21px}.settings h2,.lesson h2{font-size:1.2rem;margin-bottom:14px}.setting{margin:16px 0}.setting label{display:flex;justify-content:space-between;gap:10px}output{color:#9cf4df;font-weight:700}input[type=range]{width:100%;accent-color:#81e8cf;margin:8px 0 2px}.vector-toggle{display:block}.components{display:flex;flex-wrap:wrap;gap:4px 20px;padding:10px 22px;border-top:1px solid #40516b;font-size:.9rem}.components[hidden]{display:none}.components span:first-child{color:#f4b0ff}.components span:last-child{color:#a9c0ff}.actions{display:flex;gap:8px;margin:19px 0 10px}button{font:inherit;font-weight:700;padding:9px 14px;border-radius:9px;border:1px solid #465575;background:#253149;color:#eef5ff;cursor:pointer}button.primary{background:#96efda;color:#10231e;border-color:#96efda;flex:1}button:disabled{opacity:.55;cursor:default}button:hover:not(:disabled){filter:brightness(1.14)}:focus-visible{outline:3px solid #ffd179;outline-offset:3px}#status{font-size:.9rem;min-height:1.5em}.lesson{margin-top:16px}.lesson article{padding:22px}.lesson p+p{margin-top:8px}.formula{color:#9cf4df;font:1rem/1.6 ui-monospace,monospace}@media(max-width:800px){.lab{grid-template-columns:1fr}}@media(max-width:440px){nav,main{padding-inline:14px}.stats{padding-inline:12px}.stats span{font-size:.78rem}}
+</style>
+</head>
+<body>
+<header><nav><strong><span class="brand" aria-hidden="true">✦</span>Física em Movimento</strong><a href="index.html">Todas as aulas</a></nav></header>
+<main id="aula">
+<section class="intro"><div class="topic">Mecânica · Segunda lei de Newton</div><h1>Plano inclinado</h1><p>Varie a inclinação e veja como o peso se decompõe nas direções paralela e perpendicular à rampa.</p></section>
+<section class="lab" aria-label="Laboratório de plano inclinado">
+<div class="panel scene">
+<div class="stats"><div><span>Força resultante na rampa</span><strong id="force"></strong></div><div><span>Aceleração na rampa</span><strong id="acc"></strong></div><div><span>Tempo decorrido</span><strong id="time"></strong></div></div>
+<div class="canvas-scroll" tabindex="0" role="region" aria-label="Área rolável do desenho da rampa"><canvas id="ramp" role="img" aria-label="Patinho num plano inclinado com medidas de distância e altura e vetores de força."></canvas></div>
+<div class="components" id="components"><span>P∥ = mg sen θ = <strong id="parallelVal"></strong></span><span>P⊥ = mg cos θ = <strong id="perpendicularVal"></strong></span></div>
+<div class="legend"><span><b style="color:#ffad83">↓</b>Peso</span><span><b style="color:#8eead6">↖</b>Normal</span><span><b style="color:#ffe08c">↗</b>Atrito</span><span>Rampa de 5 m</span><span>Grade de 1 m × 1 m</span><span>Forças: 20 px = 50 N</span></div>
+</div>
+<div class="panel settings"><h2>Condições do experimento</h2>
+<div class="setting"><label for="angle">Inclinação <output id="angleVal" for="angle"></output></label><input id="angle" type="range" min="0" max="90" value="32"></div>
+<div class="setting"><label for="mass">Massa <output id="massVal" for="mass"></output></label><input id="mass" type="range" min="1" max="20" value="5"></div>
+<div class="setting"><label for="friction">Coeficiente de atrito <output id="frictionVal" for="friction"></output></label><input id="friction" type="range" min="0" max="0.85" step="0.01" value="0"></div>
+<label class="vector-toggle"><input id="vectors" type="checkbox" checked> Mostrar forças</label>
+<label class="vector-toggle"><input id="decompose" type="checkbox" checked> Decompor o peso</label>
+<div class="actions"><button class="primary" id="run">Soltar patinho</button><button id="reset">Reiniciar</button></div>
+<p id="status" role="status">Pronto para soltar.</p></div>
+</section>
+<section class="lesson" aria-label="Explicação do movimento">
+<article class="panel"><h2>Por que o patinho acelera?</h2><p>A seta do peso é a soma das duas componentes. P∥ aponta rampa abaixo e vale mg sen θ. P⊥ aponta para dentro da rampa e vale mg cos θ. A força normal tem a mesma intensidade que P⊥ e aponta no sentido oposto.</p><p>Se o atrito estático consegue equilibrar Mg sen θ, o patinho fica parado. Quando desliza, o atrito aponta rampa acima.</p><p class="formula">a = g(sen θ − μ cos θ) no deslizamento</p><p>O modelo usa μ estático = μ cinético e g = 9,81 m/s². As setas de força usam a mesma escala fixa de 0,4 pixel por newton. A 90°, o patinho cai na vertical com aceleração g.</p></article>
+
+</section>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const angle = get('angle'), mass = get('mass'), friction = get('friction');
+const canvas = get('ramp'), ctx = canvas.getContext('2d');
+const run = get('run'), status = get('status');
+const length = 5, gravity = 9.81;
+const pixelsPerMeter = 48;
+const pixelsPerNewton = 0.4;
+let elapsed = 0, started = null, frame = null, finished = false;
+const fmt = (value, digits = 1) => value.toLocaleString('pt-BR', {minimumFractionDigits: digits, maximumFractionDigits: digits});
+
+function model() {
+  const degrees = Number(angle.value);
+  const theta = degrees * Math.PI / 180;
+  const weight = Number(mass.value) * gravity;
+  const parallel = weight * Math.sin(theta);
+  const normal = degrees === 90 ? 0 : weight * Math.cos(theta);
+  const resistance = Math.min(parallel, Number(friction.value) * normal);
+  const force = Math.max(0, parallel - resistance);
+  return {theta, weight, parallel, normal, resistance, force, acceleration: force / Number(mass.value)};
+}
+
+function arrow(x, y, dx, dy, color, label) {
+  const magnitude = Math.hypot(dx, dy);
+  if (magnitude < 1) return;
+  const head = Math.min(13, magnitude * 0.55);
+  const tipX = x + dx, tipY = y + dy, heading = Math.atan2(dy, dx);
+  ctx.strokeStyle = ctx.fillStyle = color;
+  ctx.lineWidth = Math.min(4, magnitude * 0.4);
+  ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(tipX,tipY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(tipX,tipY);
+  ctx.lineTo(tipX-head*Math.cos(heading-.42),tipY-head*Math.sin(heading-.42));
+  ctx.lineTo(tipX-head*Math.cos(heading+.42),tipY-head*Math.sin(heading+.42));
+  ctx.closePath(); ctx.fill();
+  const labelX = tipX + 16*Math.cos(heading), labelY = tipY + 16*Math.sin(heading);
+  ctx.font = 'bold 16px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(label,labelX,labelY);
+}
+
+function draw() {
+  const {width, height} = canvas.getBoundingClientRect();
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  const {theta, weight, parallel, normal, resistance, acceleration} = model();
+  const c = Math.cos(theta), s = Math.sin(theta);
+  const left = Math.max(100, width*.24), floor = height-110;
+  const span = length * pixelsPerMeter;
+  const topX = left+span*c, topY = floor-span*s;
+  ctx.strokeStyle = '#31415a'; ctx.lineWidth = 1; ctx.beginPath();
+  for (let x=left % pixelsPerMeter; x<width; x+=pixelsPerMeter) {ctx.moveTo(x,0); ctx.lineTo(x,height);}
+  for (let y=floor % pixelsPerMeter; y<height; y+=pixelsPerMeter) {ctx.moveTo(0,y); ctx.lineTo(width,y);}
+  ctx.stroke();
+  const fill = ctx.createLinearGradient(0,topY,0,floor+1);
+  fill.addColorStop(0,'#355777'); fill.addColorStop(1,'#24374e');
+  ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(left,floor); ctx.lineTo(topX,topY); ctx.lineTo(topX,floor); ctx.fill();
+  ctx.strokeStyle='#4d687f'; ctx.beginPath(); ctx.moveTo(19,floor); ctx.lineTo(width-19,floor); ctx.stroke();
+  ctx.strokeStyle='#a7cbdf'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(left,floor); ctx.lineTo(topX,topY); ctx.stroke();
+  for (let tick=0; tick<=5; tick++) {
+    const x=left+(span*tick/5)*c, y=floor-(span*tick/5)*s;
+    ctx.fillStyle='#a7cbdf'; ctx.beginPath(); ctx.arc(x,y,3,0,Math.PI*2); ctx.fill();
+  }
+  ctx.strokeStyle = ctx.fillStyle = '#ffe08c'; ctx.beginPath(); ctx.arc(left,floor,35,-theta,0); ctx.stroke();
+  ctx.font='bold 14px system-ui'; ctx.textAlign='left'; ctx.textBaseline='alphabetic'; ctx.fillText(angle.value+'°',left+13,floor+24);
+  const traveled = Math.min(length, 0.5 * acceleration * elapsed**2);
+  const remaining = length - traveled;
+  const distance = span * remaining / length;
+  const x = left+distance*c-15*s, y = floor-distance*s-15*c;
+
+  ctx.fillStyle = '#edf1f8';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.font = 'bold 14px system-ui';
+  ctx.fillText('Distância percorrida: '+fmt(traveled,2)+' m', 16, 16);
+  ctx.fillText('Altura do patinho: '+fmt(remaining*s,2)+' m', 16, 38);
+
+  ctx.save(); ctx.translate(x,y);
+  ctx.fillStyle = '#ffdd68'; ctx.beginPath(); ctx.ellipse(1,5,18,10,0,0,2*Math.PI); ctx.fill();
+  ctx.beginPath(); ctx.arc(-10,-5,9,0,2*Math.PI); ctx.fill();
+  ctx.fillStyle = '#f8b745'; ctx.beginPath(); ctx.ellipse(5,5,10,5,0,0,2*Math.PI); ctx.fill();
+  ctx.fillStyle = '#ff963b'; ctx.beginPath(); ctx.moveTo(-17,-5); ctx.lineTo(-28,-2); ctx.lineTo(-17,1); ctx.fill();
+  ctx.fillStyle = '#202632'; ctx.beginPath(); ctx.arc(-12,-8,1.6,0,2*Math.PI); ctx.fill();
+  ctx.restore();
+  if (get('vectors').checked && !finished) {
+    const weightLength = pixelsPerNewton * weight;
+    if (get('decompose').checked) {
+      const parallelLength = pixelsPerNewton * parallel;
+      const perpendicularLength = pixelsPerNewton * normal;
+      const parallelX = -c * parallelLength, parallelY = s * parallelLength;
+      const perpendicularX = s * perpendicularLength, perpendicularY = c * perpendicularLength;
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#a5afc5'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x + parallelX, y + parallelY);
+      ctx.lineTo(x, y + weightLength);
+      ctx.lineTo(x + perpendicularX, y + perpendicularY);
+      ctx.stroke();
+      ctx.restore();
+      if (normal > 0) arrow(x,y,parallelX,parallelY,'#f4b0ff','P∥');
+      if (parallel > 0) arrow(x,y,perpendicularX,perpendicularY,'#a9c0ff','P⊥');
+    }
+    let weightLabel = 'P';
+    if (get('decompose').checked && parallel === 0) weightLabel = 'P = P⊥';
+    if (get('decompose').checked && normal === 0) weightLabel = 'P = P∥';
+    arrow(x,y,0,weightLength,'#ffad83',weightLabel);
+    arrow(x,y,-s*pixelsPerNewton*normal,-c*pixelsPerNewton*normal,'#8eead6','N');
+    arrow(x,y,c*pixelsPerNewton*resistance,-s*pixelsPerNewton*resistance,'#ffe08c','Fₐₜ');
+  }
+}
+
+function render() {
+  const {force, acceleration, parallel, normal} = model();
+  get('components').hidden = !get('vectors').checked || !get('decompose').checked;
+  get('decompose').disabled = !get('vectors').checked;
+  get('parallelVal').textContent = fmt(parallel,2)+' N';
+  get('perpendicularVal').textContent = fmt(normal,2)+' N';
+  get('angleVal').value = angle.value+'°';
+  get('massVal').value = mass.value+' kg';
+  get('frictionVal').value = fmt(Number(friction.value),2);
+  get('force').textContent = fmt(force)+' N';
+  get('acc').textContent = fmt(acceleration,2)+' m/s²';
+  get('time').textContent = fmt(elapsed,2)+' s';
+  draw();
+}
+
+function reset() {
+  cancelAnimationFrame(frame);
+  elapsed=0; started=null; frame=null; finished=false;
+  run.disabled=false; run.textContent='Soltar patinho';
+  status.textContent='Pronto para soltar.';
+  render();
+}
+
+function step(timestamp) {
+  started ??= timestamp - elapsed*1000;
+  const end = Math.sqrt(2*length/model().acceleration);
+  elapsed = Math.min(end,(timestamp-started)/1000);
+  finished = elapsed >= end;
+  render();
+  if (finished) {
+    frame=null; run.textContent='Soltar novamente';
+    status.textContent='Chegou à base em '+fmt(elapsed,2)+' s.';
+  } else {
+    frame=requestAnimationFrame(step);
+  }
+}
+
+run.addEventListener('click', () => {
+  if (finished) reset();
+  if (frame !== null) {
+    cancelAnimationFrame(frame); frame=null; started=null;
+    run.textContent='Continuar'; status.textContent='Simulação pausada.';
+    return;
+  }
+  if (model().acceleration < 1e-10) {
+    status.textContent='O patinho permanece em repouso.';
+    run.disabled=true;
+    return;
+  }
+  status.textContent=Number(angle.value) === 90 ? 'Patinho em queda livre.' : 'Patinho deslizando.';
+  run.textContent='Pausar';
+  frame=requestAnimationFrame(step);
+});
+for (const input of [angle,mass,friction]) input.addEventListener('input',reset);
+get('reset').addEventListener('click',reset);
+get('vectors').addEventListener('change',render);
+get('decompose').addEventListener('change',render);
+new ResizeObserver(draw).observe(canvas);
+render();
+</script>
+</body>
+</html>

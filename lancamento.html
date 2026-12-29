@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lançamento | Física em Movimento</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#1b2433;color:#edf1f8;font:16px/1.5 system-ui,sans-serif}header{border-bottom:1px solid #3b4960}nav,main{max-width:1260px;margin:auto;padding:0 24px}nav{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:68px}a,output{color:#9cf4df}a{text-decoration:none}main{padding-bottom:48px}h1{font-size:clamp(2.45rem,6vw,4.8rem);letter-spacing:-.06em;line-height:1.05;margin:8px 0 12px}p{color:#c6d0e0;margin:0}h2{font-size:1.16rem;margin:0 0 12px}.intro{padding:29px 0 24px}.topic{color:#9cf4df;font-weight:bold}.lab{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}.panel{background:#222d40;border:1px solid #40516b;border-radius:18px;overflow:hidden}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:14px 18px}.stats span{display:block;color:#c6d0e0;font-size:.88rem}.stats strong{color:#9cf4df;font-size:1.18rem}.scene{background:#1b2739}canvas{display:block;width:100%;height:clamp(320px,40vw,455px)}.legend{display:flex;flex-wrap:wrap;gap:5px 16px;padding:12px 18px;border-top:1px solid #40516b;font-size:.88rem}.settings,.theory{padding:20px}.theory{margin-top:16px}.theory p+p{margin-top:8px}.control{display:block;margin:10px 0}.control[hidden]{display:none}.control span{display:flex;justify-content:space-between;gap:10px}.control input{width:100%;margin:6px 0 0}input{accent-color:#96efda}.toggle{display:block;margin-top:8px}.actions{display:flex;gap:8px;margin:16px 0 8px}button{background:#2e3e57;color:#edf1f8;border:1px solid #516581;border-radius:8px;font:inherit;font-weight:700;padding:8px 12px;cursor:pointer}button.primary{background:#96efda;color:#10231e;flex:1}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffe08c;outline-offset:3px}@media(max-width:820px){.lab{grid-template-columns:1fr}}@media(max-width:480px){nav,main{padding-inline:14px}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><nav><strong>✦ Física em Movimento</strong><a href="index.html">Todas as aulas</a></nav></header>
+<main>
+<section class="intro"><p class="topic">Mecânica · Movimento em duas dimensões</p><h1>Lançamento horizontal</h1><p>Lance o patinho do alto de uma plataforma de 10 m. Em 0°, o lançamento é horizontal. Com ângulo positivo, ele se torna oblíquo.</p></section>
+<section class="lab" aria-label="Simulação de lançamento">
+<div class="panel">
+<div class="stats"><div><span>Tempo</span><strong id="time"></strong></div><div><span>Distância horizontal</span><strong id="distance"></strong></div><div><span>Altura</span><strong id="height"></strong></div><div><span>Rapidez</span><strong id="speed"></strong></div></div>
+<div class="scene"><canvas id="scene" role="img" aria-label="Trajetória do patinho com vetores de velocidade e força."></canvas></div>
+<div class="legend"><span style="color:#8eead6">v · Velocidade</span><span style="color:#a9c0ff">vₓ, vᵧ · Componentes</span><span style="color:#ffad83">P · Peso</span><span style="color:#f4b0ff">Fₐᵣ · Arrasto</span></div>
+</div>
+<div class="panel settings"><h2>Condições do lançamento</h2>
+<label class="control"><span>Ângulo <output id="angleValue"></output></span><input id="angle" type="range" min="0" max="90" value="0"></label>
+<label class="control"><span>Velocidade inicial <output id="speedValue"></output></span><input id="initialSpeed" type="range" min="1" max="25" step=".5" value="10"></label>
+<label class="control"><span>Massa <output id="massValue"></output></span><input id="mass" type="range" min=".1" max="5" step=".1" value="1"></label>
+<label class="control"><span>Gravidade <output id="gravityValue"></output></span><input id="gravity" type="range" min="1" max="25" step=".01" value="9.81"></label>
+<label class="toggle"><input id="drag" type="checkbox"> Arrasto do ar</label>
+<label class="control" id="dragControl" hidden><span>Constante de arrasto b <output id="dragValue"></output></span><input id="dragConstant" type="range" min=".005" max=".1" step=".005" value=".025"></label>
+<label class="toggle"><input id="vectors" type="checkbox" checked> Mostrar vetores</label>
+<div class="actions"><button class="primary" id="launch">Lançar patinho</button><button id="reset">Reiniciar</button></div><p id="status" role="status"></p>
+</div>
+</section>
+<section class="panel theory"><h2>O que muda com o ar?</h2><p>Sem arrasto, a velocidade horizontal é constante e a aceleração vertical vale −g. A massa altera o peso, mas o tempo de voo e o alcance independem dela.</p><p>Com arrasto quadrático, a força do ar aponta no sentido oposto à velocidade e tem módulo b|v|². Para o mesmo b, um patinho mais leve sofre maior desaceleração causada pelo ar. A escala das setas de velocidade é diferente da escala das setas de força.</p></section>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const canvas = get('scene'), ctx = canvas.getContext('2d');
+const launch = get('launch'), status = get('status');
+const startingHeight = 10, stepSize = 1/240;
+const number = (value, digits = 2) => value.toLocaleString('pt-BR', {maximumFractionDigits:digits});
+let samples, parameters, current, frame = null, started = null, elapsed = 0, finished = false;
+
+function simulate(p) {
+  let point = {x:0, y:startingHeight, vx:p.vx, vy:p.vy, time:0};
+  const path = [point];
+  while (point.y > 0) {
+    const dragAcceleration = p.b*Math.hypot(point.vx,point.vy)/p.mass;
+    const ax = -dragAcceleration*point.vx, ay = -p.g-dragAcceleration*point.vy;
+    const vxMid = point.vx + ax*stepSize/2, vyMid = point.vy + ay*stepSize/2;
+    const dragMid = p.b*Math.hypot(vxMid,vyMid)/p.mass;
+    const next = {
+      x:point.x+vxMid*stepSize, y:point.y+vyMid*stepSize,
+      vx:point.vx-dragMid*vxMid*stepSize,
+      vy:point.vy+(-p.g-dragMid*vyMid)*stepSize, time:point.time+stepSize
+    };
+    if (next.y <= 0) {
+      const part = point.y/(point.y-next.y);
+      for (const key of Object.keys(next)) next[key] = point[key]+part*(next[key]-point[key]);
+      next.y = 0;
+    }
+    path.push(next);
+    point = next;
+  }
+  return path;
+}
+
+function arrow(x,y,dx,dy,color,label) {
+  if (Math.hypot(dx,dy)<5) return;
+  const heading = Math.atan2(dy,dx), tx = x+dx, ty = y+dy;
+  ctx.strokeStyle = ctx.fillStyle = color;
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(tx,ty); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(tx,ty);
+  ctx.lineTo(tx-9*Math.cos(heading-.45),ty-9*Math.sin(heading-.45));
+  ctx.lineTo(tx-9*Math.cos(heading+.45),ty-9*Math.sin(heading+.45));
+  ctx.fill();
+  ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(label,tx+13*Math.cos(heading),ty+13*Math.sin(heading));
+}
+
+function draw() {
+  const {width,height} = canvas.getBoundingClientRect();
+  const ratio = window.devicePixelRatio || 1;
+  const w = Math.round(width*ratio), h = Math.round(height*ratio);
+  if (canvas.width!==w || canvas.height!==h) {canvas.width=w;canvas.height=h;}
+  ctx.setTransform(ratio,0,0,ratio,0,0); ctx.clearRect(0,0,width,height);
+  const left = 76, floor = height-65, impact = samples.at(-1);
+  const scale = Math.min((width-left-80)/Math.max(impact.x,12),(floor-76)/parameters.peak);
+  const px = x => left+x*scale, py = y => floor-y*scale;
+  const gridStep = [1,2,5,10,20,50,100,200].find(value=>value*scale>=32) ?? 500;
+  ctx.font='12px system-ui'; ctx.fillStyle='#bac8dc'; ctx.strokeStyle='#344660'; ctx.lineWidth=1;
+  ctx.textBaseline='top'; ctx.textAlign='center';
+  for(let value=0;px(value)<width-12;value+=gridStep){
+    const x=px(value);ctx.beginPath();ctx.moveTo(x,16);ctx.lineTo(x,floor);ctx.stroke();ctx.fillText(number(value,0),x,floor+9);
+  }
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(let value=0;py(value)>16;value+=gridStep){
+    const y=py(value);ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(width-14,y);ctx.stroke();ctx.fillText(number(value,0),left-7,y);
+  }
+  ctx.textAlign='left';ctx.fillText('y (m)',12,15);ctx.fillText('x (m)',width-47,floor+34);
+  ctx.fillStyle='#486883';ctx.fillRect(left-17,py(startingHeight),17,startingHeight*scale);
+  ctx.strokeStyle='#b5c7dd';ctx.beginPath();ctx.moveTo(15,floor);ctx.lineTo(width-14,floor);ctx.stroke();
+  ctx.strokeStyle='#ffe08c';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(left,py(startingHeight));
+  for(let i=1;i<samples.length && samples[i].time<current.time;i++) ctx.lineTo(px(samples[i].x),py(samples[i].y));
+  ctx.lineTo(px(current.x),py(current.y));ctx.stroke();
+  const x=px(current.x), y=py(current.y);
+  ctx.save();ctx.translate(x,y);
+  ctx.fillStyle='#ffdd68';ctx.beginPath();ctx.ellipse(0,0,17,10,0,0,2*Math.PI);ctx.fill();
+  ctx.beginPath();ctx.arc(10,-10,8,0,2*Math.PI);ctx.fill();
+  ctx.fillStyle='#f8b745';ctx.beginPath();ctx.ellipse(-4,0,9,5,0,0,2*Math.PI);ctx.fill();
+  ctx.fillStyle='#ff963b';ctx.beginPath();ctx.moveTo(16,-10);ctx.lineTo(26,-8);ctx.lineTo(16,-5);ctx.fill();
+  ctx.fillStyle='#202632';ctx.beginPath();ctx.arc(12,-12,1.5,0,2*Math.PI);ctx.fill();
+  ctx.restore();
+  if (!get('vectors').checked || finished) return;
+  const {vx,vy}=current, magnitude=Math.hypot(vx,vy);
+  const vScale=Math.min(4,64/parameters.maxSpeed);
+  const forceScale=55/Math.max(parameters.mass*parameters.g,parameters.b*parameters.maxSpeed**2);
+  arrow(x,y,0,parameters.mass*parameters.g*forceScale,'#ffad83','P');
+  arrow(x,y,-parameters.b*magnitude*vx*forceScale,parameters.b*magnitude*vy*forceScale,'#f4b0ff','Fₐᵣ');
+  if(Math.abs(vx)>1e-9 && Math.abs(vy)>1e-9){
+    ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle='#a9c0ff';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(x+vx*vScale,y);ctx.lineTo(x+vx*vScale,y-vy*vScale);ctx.lineTo(x,y-vy*vScale);ctx.stroke();ctx.restore();
+    arrow(x,y,vx*vScale,0,'#a9c0ff','vₓ');
+    arrow(x,y,0,-vy*vScale,'#a9c0ff','vᵧ');
+  }
+  arrow(x,y,vx*vScale,-vy*vScale,'#8eead6','v');
+}
+
+function render() {
+  get('time').textContent=number(current.time)+' s';
+  get('distance').textContent=number(current.x)+' m';
+  get('height').textContent=number(current.y)+' m';
+  get('speed').textContent=number(Math.hypot(current.vx,current.vy))+' m/s';
+  draw();
+}
+
+function reset() {
+  cancelAnimationFrame(frame);
+  frame=null;started=null;elapsed=0;finished=false;
+  const degrees=Number(get('angle').value), theta=degrees*Math.PI/180;
+  const speed=Number(get('initialSpeed').value), mass=Number(get('mass').value);
+  const g=Number(get('gravity').value), b=Number(get('dragConstant').value);
+  const air=get('drag').checked;
+  parameters={vx:degrees===90?0:speed*Math.cos(theta),vy:speed*Math.sin(theta),mass,g,b:air?b:0};
+  samples=simulate(parameters);
+  parameters.maxSpeed=samples.reduce((max,p)=>Math.max(max,Math.hypot(p.vx,p.vy)),speed);
+  parameters.peak=samples.reduce((max,p)=>Math.max(max,p.y),startingHeight);
+  current=samples[0];
+  get('angleValue').value=degrees+'°';get('speedValue').value=number(speed)+' m/s';
+  get('massValue').value=number(mass)+' kg';get('gravityValue').value=number(g)+' m/s²';
+  get('dragValue').value=number(b,3)+' kg/m';get('dragControl').hidden=!air;
+  launch.textContent='Lançar patinho';status.textContent='Pronto para lançar.';
+  render();
+}
+
+function animate(timestamp) {
+  started ??= timestamp-elapsed*1000;
+  elapsed=(timestamp-started)/1000;
+  const impact=samples.at(-1);
+  finished=elapsed>=impact.time;
+  if(finished){
+    current=impact;frame=null;
+    launch.textContent='Lançar novamente';
+    status.textContent='Chegou ao chão. Alcance: '+number(current.x)+' m.';
+  }else{
+    const index=Math.floor(elapsed/stepSize);
+    const before=samples[index], after=samples[index+1];
+    const fraction=(elapsed-before.time)/(after.time-before.time);
+    current=Object.fromEntries(Object.keys(before).map(key=>[key,before[key]+fraction*(after[key]-before[key])]));
+    frame=requestAnimationFrame(animate);
+  }
+  render();
+}
+
+launch.addEventListener('click',()=>{
+  if(finished) reset();
+  if(frame!==null){
+    cancelAnimationFrame(frame);frame=null;started=null;
+    launch.textContent='Continuar';status.textContent='Simulação pausada.';
+    return;
+  }
+  launch.textContent='Pausar';status.textContent='Patinho em voo.';
+  frame=requestAnimationFrame(animate);
+});
+get('reset').addEventListener('click',reset);
+for(const id of ['angle','initialSpeed','mass','gravity','drag','dragConstant']) get(id).addEventListener('input',reset);
+get('vectors').addEventListener('change',draw);
+new ResizeObserver(draw).observe(canvas);
+reset();
+</script>
+</body>
+</html>
